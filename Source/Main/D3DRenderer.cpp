@@ -131,8 +131,8 @@ namespace ER
             CreateHook(54, (void**)&oExecuteCommandLists, HookExecuteCommandLists);
             Logger::log("Hooking Present");
             CreateHook(140, (void**)&oPresent, HookPresent);
-            Logger::log("Hooking ResizeTarget");
-            CreateHook(146, (void**)&oResizeTarget, HookResizeTarget);
+            Logger::log("Hooking ResizeBuffers");
+            CreateHook(145, (void**)&oResizeBuffers, HookResizeBuffers);
             return 1;
         }
 
@@ -758,14 +758,14 @@ namespace ER
         return CallWindowProc((WNDPROC)g_D3DRenderer->m_OldWndProc, hWnd, msg, wParam, lParam);
     }
 
-    HRESULT APIENTRY D3DRenderer::HookResizeTarget(IDXGISwapChain* _this, const DXGI_MODE_DESC* pNewTargetParameters)
+    HRESULT APIENTRY D3DRenderer::HookResizeBuffers(IDXGISwapChain* _this, UINT BufferCount, UINT Width, UINT Height, DXGI_FORMAT NewFormat, UINT SwapChainFlags)
     {
-        Logger::log("Enter HookResizeTarget", LogLevel::Debug);
+        Logger::log("Enter HookResizeBuffers", LogLevel::Debug);
 
         if (g_D3DRenderer->m_Init)
             g_D3DRenderer->ResetRenderState();
 
-        return g_D3DRenderer->oResizeTarget(_this, pNewTargetParameters);
+        return g_D3DRenderer->oResizeBuffers(_this, BufferCount, Width, Height, NewFormat, SwapChainFlags);
     }
 
     HRESULT APIENTRY D3DRenderer::HookPresent(IDXGISwapChain* pSwapChain, UINT SyncInterval, UINT Flags)
